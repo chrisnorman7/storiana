@@ -3,41 +3,11 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as path;
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storiana_backend/constants.dart';
 import 'package:storiana_backend/database.dart';
 import 'package:storiana_backend/json.dart';
 import 'package:storiana_backend/storiana_backend.dart';
-
-/// Provide the app directory.
-final appDirectoryProvider = FutureProvider<Directory>((ref) async {
-  final documentsDirectory = await getApplicationDocumentsDirectory();
-  final directory = Directory(
-    path.join(documentsDirectory.path, 'interactive_fiction_builder'),
-  );
-  if (!directory.existsSync()) {
-    directory.createSync(recursive: true);
-  }
-  return directory;
-});
-
-/// Provide the games directory.
-final gamesDirectoryProvider = FutureProvider<Directory>((ref) async {
-  final appDirectory = await ref.watch(appDirectoryProvider.future);
-  final directory = Directory(path.join(appDirectory.path, 'games'));
-  if (!directory.existsSync()) {
-    directory.createSync(recursive: true);
-  }
-  return directory;
-});
-
-/// Provide all games in the games directory.
-final gameFilesProvider = FutureProvider<List<File>>((ref) async {
-  final directory = await ref.watch(gamesDirectoryProvider.future);
-  return directory.listSync().whereType<File>().toList();
-});
 
 /// Provide a game database from a [File].
 final databaseProvider = Provider.family<GameDatabase, File>((ref, file) {

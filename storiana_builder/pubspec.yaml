@@ -1,0 +1,28 @@
+name: storiana_builder
+description: "The Storiana builder."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  backstreets_widgets: ^0.44.1
+  cupertino_icons: ^1.0.8
+  drift_flutter: ^0.3.1
+  flutter:
+    sdk: flutter
+  flutter_audio_games: ^0.59.2
+  flutter_riverpod: ^3.5.0
+  flutter_soloud: ^5.4.0
+  material_ui: ^1.1.0
+
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

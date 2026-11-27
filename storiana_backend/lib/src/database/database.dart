@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:storiana_backend/constants.dart';
 import 'package:storiana_backend/enums.dart';
 
 import 'tables.dart';

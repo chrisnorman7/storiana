@@ -15,13 +15,13 @@ final _random = Random();
 class PlayGame extends ConsumerStatefulWidget {
   /// Create an instance.
   const PlayGame({
-    required this.gameInformation,
+    required this.database,
     required this.playerOptions,
     super.key,
   });
 
-  /// The game information to use when loading the game.
-  final GameInformation gameInformation;
+  /// The database to use.
+  final GameDatabase database;
 
   /// The player options to use.
   final PlayerOptions playerOptions;
@@ -58,7 +58,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
   @override
   void initState() {
     _acceptInput = true;
-    database = loadDatabase(widget.gameInformation);
+    database = widget.database;
     super.initState();
   }
 

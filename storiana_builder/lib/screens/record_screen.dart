@@ -9,9 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
-import 'package:storiana_backend/database.dart';
-import 'package:storiana_backend/providers.dart';
-import 'package:storiana_backend/widgets.dart';
+import 'package:storiana_backend/storiana_backend.dart';
 import 'package:storiana_builder/providers.dart';
 
 /// A class which describes how a [SoundData] should be created.

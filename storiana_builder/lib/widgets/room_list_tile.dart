@@ -2,9 +2,7 @@ import 'package:backstreets_widgets/extensions.dart';
 import 'package:backstreets_widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storiana_backend/database.dart';
-import 'package:storiana_backend/providers.dart';
-import 'package:storiana_backend/widgets.dart';
+import 'package:storiana_backend/storiana_backend.dart';
 import 'package:storiana_builder/screens/select_room.dart';
 
 /// A [ListTile] which allows selecting a new room.

@@ -1,6 +1,6 @@
 import 'package:flutter_audio_games/flutter_audio_games.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
-import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/_database.dart';
 
 /// A sound to play from [database].
 class SoundFromDatabase extends LoadableSound {

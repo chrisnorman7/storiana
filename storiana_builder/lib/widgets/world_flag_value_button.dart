@@ -2,7 +2,7 @@ import 'package:backstreets_widgets/extensions.dart';
 import 'package:backstreets_widgets/widgets.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/storiana_backend.dart';
 import 'package:storiana_builder/widgets/edit_text_button.dart';
 
 /// A [TextButton] which allows the changing of a [worldFlag] [value].

@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:json_annotation/json_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:storiana_backend/constants.dart';
-import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/_constants.dart';
+import 'package:storiana_backend/_database.dart';
 import 'package:storiana_backend/src/json/game_player.dart';
 
 part 'player_options.g.dart';

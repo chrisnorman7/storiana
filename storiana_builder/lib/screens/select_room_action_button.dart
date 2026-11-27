@@ -2,7 +2,7 @@ import 'package:backstreets_widgets/extensions.dart';
 import 'package:backstreets_widgets/screens.dart';
 import 'package:backstreets_widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storiana_backend/enums.dart';
+import 'package:storiana_backend/storiana_backend.dart';
 
 /// A screen for selecting a [RoomActionButton].
 class SelectRoomActionButton extends StatelessWidget {

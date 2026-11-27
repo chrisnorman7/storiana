@@ -3,9 +3,7 @@ import 'package:backstreets_widgets/widgets.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storiana_backend/database.dart';
-import 'package:storiana_backend/providers.dart';
-import 'package:storiana_backend/widgets.dart';
+import 'package:storiana_backend/storiana_backend.dart';
 import 'package:storiana_builder/widgets/tabs/rooms_tab.dart';
 import 'package:storiana_builder/widgets/tabs/world_flags_tab.dart';
 

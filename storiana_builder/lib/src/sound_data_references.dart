@@ -1,4 +1,4 @@
-import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/storiana_backend.dart';
 
 /// A class which holds references to a p[SoundData] instance.
 class SoundDataReferences {

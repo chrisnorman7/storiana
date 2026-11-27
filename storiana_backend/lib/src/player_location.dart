@@ -1,4 +1,4 @@
-import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/_database.dart';
 
 /// The location of a player.
 class PlayerLocation {

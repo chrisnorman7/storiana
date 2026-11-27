@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:storiana_backend/constants.dart';
-import 'package:storiana_backend/enums.dart';
+import 'package:storiana_backend/_constants.dart';
+import 'package:storiana_backend/_enums.dart';
 
 /// Convert to and from [Duration]s.
 class DurationConverter extends TypeConverter<Duration, int> {

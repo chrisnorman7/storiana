@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storiana_backend/database.dart';
-import 'package:storiana_backend/providers.dart';
-import 'package:storiana_backend/widgets.dart';
+import 'package:storiana_backend/storiana_backend.dart';
 
 /// The tab for showing starting point values for a particular starting point.
 class StartingPointWorldFlagValuesTab extends ConsumerWidget {

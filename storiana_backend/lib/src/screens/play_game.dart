@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:backstreets_widgets/screens.dart';
 import 'package:backstreets_widgets/widgets.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_audio_games/flutter_audio_games.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
@@ -55,6 +56,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
   @override
   void initState() {
     _acceptInput = true;
+    database = GameDatabase(NativeDatabase(widget.file));
     super.initState();
   }
 
@@ -73,7 +75,6 @@ class PlayGameState extends ConsumerState<PlayGame> {
       SoLoud.instance.init().then((_) => setState(() {}));
       return const LoadingScreen();
     }
-    database = ref.watch(databaseProvider(widget.file));
     final value = ref.watch(gameConfigurationProvider(database));
     return AsyncValueBuilder(
       value: value,

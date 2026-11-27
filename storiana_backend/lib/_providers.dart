@@ -1,17 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storiana_backend/storiana_backend.dart';
-
-/// Provide a game database from a [File].
-final databaseProvider = Provider.family<GameDatabase, File>((ref, file) {
-  final db = GameDatabase(NativeDatabase(file));
-  ref.onDispose(db.close);
-  return db;
-});
 
 /// Provide the configuration for the given game database.
 final gameConfigurationProvider =

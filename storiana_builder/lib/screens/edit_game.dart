@@ -4,6 +4,7 @@ import 'package:backstreets_widgets/extensions.dart';
 import 'package:backstreets_widgets/screens.dart';
 import 'package:backstreets_widgets/widgets.dart';
 import 'package:drift/drift.dart' hide Column;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:storiana_backend/storiana_backend.dart';
@@ -42,14 +43,21 @@ class EditGameState extends ConsumerState<EditGame> {
   @override
   void initState() {
     super.initState();
+    db = GameDatabase(NativeDatabase(widget.file));
     _formKey = GlobalKey();
     _nameController = TextEditingController();
+  }
+
+  /// Dispose of the widget.
+  @override
+  void dispose() {
+    super.dispose();
+    db.close();
   }
 
   /// Build a widget.
   @override
   Widget build(BuildContext context) {
-    db = ref.watch(databaseProvider(widget.file));
     final provider = gameConfigurationProvider(db);
     final value = ref.watch(provider);
     return Cancel(

@@ -39,9 +39,3 @@ final editActionsShortcut = CrossPlatformSingleActivator(
   LogicalKeyboardKey.keyA,
   shift: true,
 );
-
-/// The edit shortcut.
-final editShortcut = CrossPlatformSingleActivator(
-  LogicalKeyboardKey.keyE,
-  shift: true,
-);

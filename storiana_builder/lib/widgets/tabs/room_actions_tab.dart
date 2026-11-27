@@ -9,6 +9,10 @@ import 'package:storiana_backend/database.dart';
 import 'package:storiana_backend/enums.dart';
 import 'package:storiana_backend/providers.dart';
 import 'package:storiana_backend/widgets.dart';
+import 'package:storiana_builder/performable_actions/delete_action.dart';
+import 'package:storiana_builder/screens/select_room.dart';
+import 'package:storiana_builder/shortcuts.dart';
+import 'package:storiana_builder/widgets/room_button.dart';
 import 'package:storiana_builder/widgets/sound_reference_button.dart';
 
 /// The tab for viewing room actions.

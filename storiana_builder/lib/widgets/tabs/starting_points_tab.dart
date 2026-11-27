@@ -4,14 +4,13 @@ import 'package:backstreets_widgets/widgets.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ifb/database/database.dart';
-import 'package:ifb/performable_actions/delete_action.dart';
-import 'package:ifb/performable_actions/rename_action.dart';
-import 'package:ifb/providers.dart';
-import 'package:ifb/screens/edit_starting_point.dart';
-import 'package:ifb/widgets/alert_text.dart';
-import 'package:ifb/widgets/async_value_builder.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/providers.dart';
+import 'package:storiana_backend/widgets.dart';
+import 'package:storiana_builder/performable_actions/delete_action.dart';
+import 'package:storiana_builder/performable_actions/rename_action.dart';
+import 'package:storiana_builder/screens/edit_starting_point.dart';
 
 /// The starting points tab.
 class StartingPointsTab extends ConsumerWidget {

@@ -10,6 +10,7 @@ import 'package:storiana_backend/storiana_backend.dart';
 import 'package:storiana_backend/widgets.dart';
 import 'package:storiana_builder/performable_actions/sound_reference_actions.dart';
 import 'package:storiana_builder/screens/select_sound_data.dart';
+import 'package:storiana_builder/widgets/sound_reference_text.dart';
 
 /// A [TextButton] which allows creating or editing a [SoundReference].
 class SoundReferenceButton extends ConsumerWidget {

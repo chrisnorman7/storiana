@@ -2,18 +2,15 @@ import 'package:backstreets_widgets/extensions.dart';
 import 'package:backstreets_widgets/widgets.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ifb/database/database.dart';
-import 'package:ifb/performable_actions/delete_action.dart';
-import 'package:ifb/performable_actions/edit_action.dart';
-import 'package:ifb/providers.dart';
-import 'package:ifb/screens/edit_zone.dart';
-import 'package:ifb/widgets/alert_text.dart';
-import 'package:ifb/widgets/async_value_builder.dart';
-import 'package:ifb/widgets/edit_text_button.dart';
-import 'package:ifb/widgets/performable_actions_button.dart';
-import 'package:ifb/widgets/sound_reference_button.dart';
-import 'package:ifb/widgets/table_builder.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/providers.dart';
+import 'package:storiana_backend/widgets.dart';
+import 'package:storiana_builder/performable_actions/delete_action.dart';
+import 'package:storiana_builder/widgets/edit_text_button.dart';
+import 'package:storiana_builder/widgets/performable_actions_button.dart';
+import 'package:storiana_builder/widgets/rooms_button.dart';
+import 'package:storiana_builder/widgets/sound_reference_button.dart';
 
 /// The zones tab.
 class ZonesTab extends ConsumerWidget {
@@ -40,16 +37,11 @@ class ZonesTab extends ConsumerWidget {
                   database.managers.zones.filter((f) => f.id.equals(zone.id)),
             )
             .toList();
-        final zoneActions = zones.map((zone) {
+        final actions = zones.map((zone) {
           final query = database.managers.zones.filter(
             (f) => f.id.equals(zone.id),
           );
           return PerformableActionsContext.fromActions([
-            EditAction(
-              invoke: () => context.pushWidgetBuilder(
-                (_) => EditZone(database: database, zone: zone),
-              ),
-            ),
             DeleteAction(() async {
               final rooms = await ref.read(
                 roomsProvider((database: database, zone: zone)).future,
@@ -69,10 +61,24 @@ class ZonesTab extends ConsumerWidget {
         return TableBuilder(
           columns: [
             TableBuilderColumn(
+              header: 'Rooms',
+              cellBuilder: (rowIndex, focusNode) => TableCell(
+                child: CallbackShortcuts(
+                  bindings: actions[rowIndex].bindings,
+                  child: RoomsButton(
+                    database: database,
+                    zone: zones[rowIndex],
+                    autofocus: rowIndex == 0,
+                    focusNode: focusNode,
+                  ),
+                ),
+              ),
+            ),
+            TableBuilderColumn(
               header: 'Name',
               cellBuilder: (rowIndex, focusNode) => TableCell(
                 child: CallbackShortcuts(
-                  bindings: zoneActions[rowIndex].bindings,
+                  bindings: actions[rowIndex].bindings,
                   child: EditTextButton(
                     focusNode: focusNode,
                     text: zones[rowIndex].name,
@@ -95,7 +101,7 @@ class ZonesTab extends ConsumerWidget {
                 final zone = zones[rowIndex];
                 return TableCell(
                   child: CallbackShortcuts(
-                    bindings: zoneActions[rowIndex].bindings,
+                    bindings: actions[rowIndex].bindings,
                     child: SoundReferenceButton(
                       focusNode: focusNode,
                       database: database,
@@ -118,7 +124,7 @@ class ZonesTab extends ConsumerWidget {
               cellBuilder: (rowIndex, focusNode) => TableCell(
                 child: PerformableActionsButton(
                   focusNode: focusNode,
-                  actions: zoneActions[rowIndex].actions,
+                  actions: actions[rowIndex].actions,
                 ),
               ),
             ),

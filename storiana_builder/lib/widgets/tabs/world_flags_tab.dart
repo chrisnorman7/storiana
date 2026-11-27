@@ -2,19 +2,17 @@ import 'package:backstreets_widgets/extensions.dart';
 import 'package:backstreets_widgets/widgets.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ifb/database/database.dart';
-import 'package:ifb/performable_actions/delete_action.dart';
-import 'package:ifb/providers.dart';
-import 'package:ifb/screens/edit_state_names.dart';
-import 'package:ifb/screens/select_zone.dart';
-import 'package:ifb/shortcuts.dart';
-import 'package:ifb/widgets/alert_text.dart';
-import 'package:ifb/widgets/async_value_builder.dart';
-import 'package:ifb/widgets/edit_text_button.dart';
-import 'package:ifb/widgets/performable_actions_button.dart';
-import 'package:ifb/widgets/table_builder.dart';
-import 'package:ifb/widgets/world_flag_value_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/providers.dart';
+import 'package:storiana_backend/widgets.dart';
+import 'package:storiana_builder/performable_actions/delete_action.dart';
+import 'package:storiana_builder/screens/edit_state_names.dart';
+import 'package:storiana_builder/screens/select_zone.dart';
+import 'package:storiana_builder/shortcuts.dart';
+import 'package:storiana_builder/widgets/edit_text_button.dart';
+import 'package:storiana_builder/widgets/performable_actions_button.dart';
+import 'package:storiana_builder/widgets/world_flag_value_button.dart';
 
 /// The world flags tab.
 class WorldFlagsTab extends ConsumerWidget {

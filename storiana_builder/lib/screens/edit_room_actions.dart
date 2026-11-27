@@ -4,23 +4,21 @@ import 'package:backstreets_widgets/widgets.dart';
 import 'package:drift/drift.dart' hide Table;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
-import 'package:ifb/database/database.dart';
-import 'package:ifb/performable_actions/delete_action.dart';
-import 'package:ifb/providers.dart';
-import 'package:ifb/screens/select_room.dart';
-import 'package:ifb/screens/select_room_action_button.dart';
-import 'package:ifb/shortcuts.dart';
-import 'package:ifb/src/room_action_button.dart';
-import 'package:ifb/src/room_action_conditions_button.dart';
-import 'package:ifb/widgets/alert_text.dart';
-import 'package:ifb/widgets/async_value_builder.dart';
-import 'package:ifb/widgets/edit_text_button.dart';
-import 'package:ifb/widgets/performable_actions_button.dart';
-import 'package:ifb/widgets/room_action_effects_button.dart';
-import 'package:ifb/widgets/room_button.dart';
-import 'package:ifb/widgets/sound_reference_button.dart';
-import 'package:ifb/widgets/table_builder.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/enums.dart';
+import 'package:storiana_backend/providers.dart';
+import 'package:storiana_backend/widgets.dart';
+import 'package:storiana_builder/performable_actions/delete_action.dart';
+import 'package:storiana_builder/screens/select_room.dart';
+import 'package:storiana_builder/screens/select_room_action_button.dart';
+import 'package:storiana_builder/shortcuts.dart';
+import 'package:storiana_builder/widgets/edit_text_button.dart';
+import 'package:storiana_builder/widgets/performable_actions_button.dart';
+import 'package:storiana_builder/widgets/room_action_conditions_button.dart';
+import 'package:storiana_builder/widgets/room_action_effects_button.dart';
+import 'package:storiana_builder/widgets/room_button.dart';
+import 'package:storiana_builder/widgets/sound_reference_button.dart';
 
 /// The screen for editing the given [room]'s actions.
 class EditRoomActions extends ConsumerWidget {
@@ -261,7 +259,11 @@ class EditRoomActions extends ConsumerWidget {
     (_) => SelectRoomActionButton(
       onChanged: (button) async {
         await database.managers.roomActions.create(
-          (o) => o(name: 'Untitled Action', button: button, roomId: room.id),
+          (o) => o(
+            name: 'Untitled Action',
+            button: RoomActionButton.a,
+            roomId: room.id,
+          ),
         );
         ref.invalidate(roomActionsProvider((database: database, room: room)));
       },

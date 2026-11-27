@@ -3,10 +3,10 @@ import 'package:backstreets_widgets/screens.dart';
 import 'package:backstreets_widgets/widgets.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ifb/database/database.dart';
-import 'package:ifb/providers.dart';
-import 'package:ifb/widgets/alert_text.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:storiana_backend/database.dart';
+import 'package:storiana_backend/providers.dart';
+import 'package:storiana_backend/widgets.dart';
 
 /// A widget for editing the state names of [worldFlag].
 class EditStateNames extends ConsumerStatefulWidget {

@@ -18,10 +18,7 @@ GameDatabase loadDatabase(GameInformation gameInformation) {
           driftWorkerUri: Uri.parse('drift_worker.dart.js'),
           initializeDatabase: () async {
             final data = await rootBundle.load(gameInformation.assetKey);
-            return data.buffer.asUint8List(
-              data.offsetInBytes,
-              data.lengthInBytes,
-            );
+            return data.buffer.asUint8List();
           },
         );
         if (result.missingFeatures.isNotEmpty) {

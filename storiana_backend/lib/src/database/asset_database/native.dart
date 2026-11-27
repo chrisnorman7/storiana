@@ -26,10 +26,7 @@ GameDatabase loadDatabase(GameInformation gameInformation) {
       final file = File(fullPath);
       if (!file.existsSync()) {
         final data = await rootBundle.load(gameInformation.assetKey);
-        final bytes = data.buffer.asUint8List(
-          data.offsetInBytes,
-          data.lengthInBytes,
-        );
+        final bytes = data.buffer.asUint8List();
         await file.writeAsBytes(bytes);
       }
       return NativeDatabase.createInBackground(file);

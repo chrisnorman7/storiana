@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:backstreets_widgets/screens.dart';
 import 'package:backstreets_widgets/widgets.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_audio_games/flutter_audio_games.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
@@ -16,10 +14,14 @@ final _random = Random();
 /// The main playing screen.
 class PlayGame extends ConsumerStatefulWidget {
   /// Create an instance.
-  const PlayGame({required this.file, required this.playerOptions, super.key});
+  const PlayGame({
+    required this.gameInformation,
+    required this.playerOptions,
+    super.key,
+  });
 
-  /// The file to load the database from.
-  final File file;
+  /// The game information to use when loading the game.
+  final GameInformation gameInformation;
 
   /// The player options to use.
   final PlayerOptions playerOptions;
@@ -56,7 +58,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
   @override
   void initState() {
     _acceptInput = true;
-    database = GameDatabase(NativeDatabase(widget.file));
+    database = loadDatabase(widget.gameInformation);
     super.initState();
   }
 

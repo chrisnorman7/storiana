@@ -1,10 +1,7 @@
-import 'dart:io';
-
 import 'package:backstreets_widgets/extensions.dart';
 import 'package:backstreets_widgets/screens.dart';
 import 'package:backstreets_widgets/widgets.dart';
 import 'package:drift/drift.dart' hide Column;
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:storiana_backend/storiana_backend.dart';
@@ -18,10 +15,10 @@ import 'package:storiana_builder/widgets/tabs/zones_tab.dart';
 /// The game editor screen.
 class EditGame extends ConsumerStatefulWidget {
   /// Create an instance.
-  const EditGame({required this.file, super.key});
+  const EditGame({required this.database, super.key});
 
-  /// The file to load from.
-  final File file;
+  /// The database to use.
+  final GameDatabase database;
 
   /// Create state for this widget.
   @override
@@ -34,7 +31,7 @@ class EditGameState extends ConsumerState<EditGame> {
   late final GlobalKey<FormState> _formKey;
 
   /// The database to use.
-  late GameDatabase db;
+  late final GameDatabase db;
 
   /// The controller for editing the game name.
   late final TextEditingController _nameController;
@@ -43,7 +40,7 @@ class EditGameState extends ConsumerState<EditGame> {
   @override
   void initState() {
     super.initState();
-    db = GameDatabase(NativeDatabase(widget.file));
+    db = widget.database;
     _formKey = GlobalKey();
     _nameController = TextEditingController();
   }

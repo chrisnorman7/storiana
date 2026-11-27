@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:backstreets_widgets/extensions.dart';
+import 'package:drift/native.dart';
 import 'package:filesize/filesize.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as path;
+import 'package:storiana_backend/storiana_backend.dart';
 import 'package:storiana_builder/screens/edit_game.dart';
 
 /// A [ListTile] which shows a game [file].
@@ -31,7 +33,9 @@ class GameFileListTile extends ConsumerWidget {
       autofocus: autofocus,
       title: title,
       subtitle: size,
-      onTap: () => context.pushWidgetBuilder((_) => EditGame(file: file)),
+      onTap: () => context.pushWidgetBuilder(
+        (_) => EditGame(database: GameDatabase(NativeDatabase(file))),
+      ),
     );
   }
 }

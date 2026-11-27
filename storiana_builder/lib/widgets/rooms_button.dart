@@ -40,7 +40,7 @@ class RoomsButton extends ConsumerWidget {
         ),
         autofocus: autofocus,
         focusNode: focusNode,
-        child: Text('Rooms ${rooms.length}'),
+        child: Text('Rooms (${rooms.length})'),
       ),
       error: (error, stackTrace) => ErrorButton(
         error: error,

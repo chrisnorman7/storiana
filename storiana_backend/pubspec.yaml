@@ -20,6 +20,7 @@ dependencies:
   material_ui: ^1.11.1
   path: ^1.9.1
   path_provider: ^2.1.6
+  recase: ^4.1.0
   shared_preferences: ^2.5.6
   uuid: ^4.6.0
 dev_dependencies:

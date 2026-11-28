@@ -1,9 +1,9 @@
 // ignore_for_file: avoid_print
-
 import 'package:drift/drift.dart';
 import 'package:drift/wasm.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
+import 'package:recase/recase.dart';
 import 'package:storiana_backend/storiana_backend.dart';
 
 /// Create the database.
@@ -13,7 +13,7 @@ GameDatabase loadDatabase(GameInformation gameInformation) {
     DatabaseConnection.delayed(
       Future(() async {
         final result = await WasmDatabase.open(
-          databaseName: filename,
+          databaseName: path.basenameWithoutExtension(filename).snakeCase,
           sqlite3Uri: Uri.parse('sqlite3.wasm'),
           driftWorkerUri: Uri.parse('drift_worker.dart.js'),
           initializeDatabase: () async {

@@ -1,4 +1,5 @@
 import 'package:backstreets_widgets/screens.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:storiana_backend/storiana_backend.dart';
@@ -26,6 +27,7 @@ class GameAppState extends ConsumerState<GameApp> {
   void initState() {
     super.initState();
     database = loadDatabase(widget.gameInformation);
+    RendererBinding.instance.ensureSemantics();
   }
 
   /// Dispose of the widget.

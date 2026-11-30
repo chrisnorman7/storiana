@@ -12,7 +12,7 @@ import 'package:storiana_backend/storiana_backend.dart';
 final _random = Random();
 
 /// The types of sound which can play.
-enum SoundType {
+enum LoopingSoundType {
   /// The room description.
   description,
 
@@ -55,7 +55,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
   late PlayerLocation _location;
 
   /// The currently playing sounds.
-  late Map<SoundType, PlayingSoundReference?> _playingSounds;
+  late Map<LoopingSoundType, PlayingSoundReference?> _playingSounds;
 
   /// The game configuration to use.
   late GameConfiguration configuration;
@@ -72,7 +72,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
   /// Dispose of the widget.
   @override
   void dispose() {
-    SoundType.values.forEach(_stopLoopingSound);
+    LoopingSoundType.values.forEach(_stopLoopingSound);
     super.dispose();
   }
 
@@ -90,7 +90,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
         configuration = config;
         final player = _player;
         if (player == null) {
-          _playLoopingSound(SoundType.music, configuration.musicId);
+          _playLoopingSound(LoopingSoundType.music, configuration.musicId);
           final value = ref.watch(startingPointsProvider(database));
           return SimpleScaffold(
             title: 'Select Player',
@@ -152,8 +152,11 @@ class PlayGameState extends ConsumerState<PlayGame> {
                 shortcut: GameShortcutsShortcut.arrowLeft,
               ),
             ];
-        _playLoopingSound(SoundType.music, zone.musicId);
-        _playLoopingSound(SoundType.description, room.descriptionSoundId);
+        _playLoopingSound(LoopingSoundType.music, zone.musicId);
+        _playLoopingSound(
+          LoopingSoundType.description,
+          room.descriptionSoundId,
+        );
         return SimpleScaffold(
           title: configuration.name,
           body: GameShortcuts(
@@ -193,14 +196,14 @@ class PlayGameState extends ConsumerState<PlayGame> {
   }
 
   /// Stop the looping sound referred to by [soundType].
-  void _stopLoopingSound(SoundType soundType) {
+  void _stopLoopingSound(LoopingSoundType soundType) {
     final oldHandle = _playingSounds.remove(soundType);
     oldHandle?.handle?.stop(fadeOutTime: configuration.fadeOut);
   }
 
   /// Start music playing.
   Future<void> _playLoopingSound(
-    SoundType soundType,
+    LoopingSoundType soundType,
     int? soundReferenceId,
   ) async {
     if (soundReferenceId == null) {

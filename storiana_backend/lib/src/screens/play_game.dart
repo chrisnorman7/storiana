@@ -250,6 +250,10 @@ class PlayGameState extends ConsumerState<PlayGame> {
         setState(() {
           _acceptInput = true;
         });
+        _playLoopingSound(
+          LoopingSoundType.ambiance,
+          _location.room.ambianceSoundId,
+        );
       }
     }
     final player = _player!..roomId = _location.room.id;

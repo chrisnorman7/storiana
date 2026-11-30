@@ -1,6 +1,8 @@
 import 'package:backstreets_widgets/screens.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:storiana_backend/storiana_backend.dart';
 
@@ -19,6 +21,9 @@ class GameApp extends ConsumerStatefulWidget {
 
 /// State for [GameApp].
 class GameAppState extends ConsumerState<GameApp> {
+  /// Whether audio is running.
+  late bool _audioRunning;
+
   /// The database to use.
   late final GameDatabase database;
 
@@ -26,6 +31,7 @@ class GameAppState extends ConsumerState<GameApp> {
   @override
   void initState() {
     super.initState();
+    _audioRunning = !kIsWeb;
     database = loadDatabase(widget.gameInformation);
     RendererBinding.instance.ensureSemantics();
   }
@@ -40,6 +46,26 @@ class GameAppState extends ConsumerState<GameApp> {
   /// Build a widget.
   @override
   Widget build(BuildContext context) {
+    final audioRunning = _audioRunning;
+    if (!audioRunning) {
+      return SimpleScaffold(
+        title: 'Start Game',
+        body: Center(
+          child: TextButton(
+            onPressed: () async {
+              await SoLoud.instance.init();
+              if (mounted) {
+                setState(() {
+                  _audioRunning = true;
+                });
+              }
+            },
+            autofocus: true,
+            child: Text('Start Game'),
+          ),
+        ),
+      );
+    }
     final value = ref.watch(playerOptionsProvider);
     return AsyncValueBuilder(
       value: value,

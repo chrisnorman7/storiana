@@ -11,4 +11,5 @@ export '_widgets.dart';
 export 'src/game_information.dart';
 export 'src/player_location.dart';
 export 'src/playing_sound_reference.dart';
+export 'src/run_game.dart';
 export 'src/sound_from_database.dart';

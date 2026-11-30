@@ -104,6 +104,30 @@ class RoomsTab extends ConsumerWidget {
               ),
             ),
             TableBuilderColumn(
+              header: 'Ambiance',
+              cellBuilder: (rowIndex, focusNode) {
+                final room = rooms[rowIndex];
+                return TableCell(
+                  child: CallbackShortcuts(
+                    bindings: actions[rowIndex].bindings,
+                    child: SoundReferenceButton(
+                      database: database,
+                      onChanged: (value) async {
+                        await queries[rowIndex].update(
+                          (o) => o(ambianceSoundId: Value(value?.id)),
+                        );
+                        ref.invalidate(provider);
+                      },
+                      newRecordingName: '${zone.name} ${room.name} ambiance',
+                      focusNode: focusNode,
+                      looping: true,
+                      soundReferenceId: room.ambianceSoundId,
+                    ),
+                  ),
+                );
+              },
+            ),
+            TableBuilderColumn(
               header: 'Description Sound',
               cellBuilder: (rowIndex, focusNode) => TableCell(
                 child: CallbackShortcuts(

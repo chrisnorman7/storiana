@@ -29,7 +29,7 @@ class GameDatabase extends _$GameDatabase {
 
   /// The schema version.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   /// Handle migrations.
   @override
@@ -44,6 +44,9 @@ class GameDatabase extends _$GameDatabase {
       if (from < 2) {
         await m.addColumn(gameConfigurations, gameConfigurations.fadeIn);
         await m.addColumn(gameConfigurations, gameConfigurations.fadeOut);
+      }
+      if (from < 3) {
+        await m.addColumn(rooms, rooms.ambianceSoundId);
       }
     },
   );

@@ -13,6 +13,9 @@ final _random = Random();
 
 /// The types of sound which can play.
 enum LoopingSoundType {
+  /// The room ambiance.
+  ambiance,
+
   /// The room description.
   description,
 
@@ -153,6 +156,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
               ),
             ];
         _playLoopingSound(LoopingSoundType.music, zone.musicId);
+        _playLoopingSound(LoopingSoundType.ambiance, room.ambianceSoundId);
         _playLoopingSound(
           LoopingSoundType.description,
           room.descriptionSoundId,

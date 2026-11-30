@@ -1,11 +1,16 @@
 import 'package:backstreets_widgets/extensions.dart';
 import 'package:backstreets_widgets/screens.dart';
+import 'package:backstreets_widgets/shortcuts.dart';
 import 'package:backstreets_widgets/widgets.dart';
+import 'package:drift/drift.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:filesize/filesize.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_audio_games/flutter_audio_games.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as path;
 import 'package:storiana_backend/storiana_backend.dart';
 import 'package:storiana_builder/constants.dart';
 import 'package:storiana_builder/screens/record_screen.dart';
@@ -61,7 +66,9 @@ class SelectSoundDataState extends ConsumerState<SelectSoundData> {
     final collection = _collection;
     if (collection == null) {
       final value = ref.watch(soundCollectionsProvider(widget.database));
-      return Cancel(
+      return CommonShortcuts(
+        cancelCallback: context.pop,
+        newCallback: _newCollection,
         child: SimpleScaffold(
           title: widget.selectSoundCollectionTitle,
           body: AsyncValueBuilder(
@@ -84,6 +91,10 @@ class SelectSoundDataState extends ConsumerState<SelectSoundData> {
               );
             },
           ),
+          floatingActionButton: NewButton(
+            onPressed: _newCollection,
+            tooltip: 'New sound collection',
+          ),
         ),
       );
     }
@@ -94,6 +105,7 @@ class SelectSoundDataState extends ConsumerState<SelectSoundData> {
       bindings: {
         recordShortcut: _pushRecordingScreen,
         const SingleActivator(LogicalKeyboardKey.escape): context.pop,
+        newShortcut: () => _newSoundFile(collection),
       },
       child: SimpleScaffold(
         actions: [
@@ -141,6 +153,10 @@ class SelectSoundDataState extends ConsumerState<SelectSoundData> {
             );
           },
         ),
+        floatingActionButton: NewButton(
+          onPressed: () => _newSoundFile(collection),
+          tooltip: 'New sound file',
+        ),
       ),
     );
   }
@@ -161,5 +177,75 @@ class SelectSoundDataState extends ConsumerState<SelectSoundData> {
         ),
       ),
     );
+  }
+
+  /// Create a new sound category.
+  Future<void> _newCollection() => context.pushWidgetBuilder(
+    (_) => GetText(
+      onDone: (value) async {
+        context.pop();
+        final collection = await widget.database.managers.soundCollections
+            .createReturning((o) => o(name: value));
+        ref.invalidate(soundCollectionsProvider(widget.database));
+        if (mounted) {
+          setState(() {
+            _collection = collection;
+          });
+        }
+      },
+      labelText: 'Collection name',
+      title: 'New Collection',
+    ),
+  );
+
+  /// Add a new sound to [collection].
+  Future<void> _newSoundFile(SoundCollection collection) async {
+    final soundFile = await openFile(
+      acceptedTypeGroups: [audioFileExtensionsGroup],
+      confirmButtonText: 'Import',
+    );
+    if (soundFile == null) {
+      return;
+    }
+    if (!SoLoud.instance.isInitialized) {
+      await SoLoud.instance.init();
+    }
+    final filePath = soundFile.path;
+    final bytes = await soundFile.readAsBytes();
+    final soundName = path.basename(filePath);
+    try {
+      final source = await SoLoud.instance.loadMem(filePath, bytes);
+      await SoLoud.instance.disposeSource(source);
+      // ignore: avoid_catches_without_on_clauses
+    } catch (e) {
+      if (mounted) {
+        await context.showMessage(
+          message: 'Error loading file ${soundFile.path}: $e',
+        );
+      }
+      return;
+    }
+    final soundData = await widget.database.transaction(() async {
+      final buffer = Uint8List.fromList(bytes);
+      final query = widget.database.managers.soundDatas.filter(
+        (f) => f.data.equals(buffer) & f.collectionId.id.equals(collection.id),
+      );
+      final maybe = await query.getSingleOrNull();
+      if (maybe == null) {
+        return await widget.database.managers.soundDatas.createReturning(
+          (o) => o(collectionId: collection.id, name: soundName, data: buffer),
+        );
+      } else {
+        await query.update((o) => o(name: Value(soundName)));
+        return query.getSingle();
+      }
+    });
+    ref.invalidate(
+      soundsProvider((database: widget.database, soundCollection: collection)),
+    );
+    if (mounted) {
+      context.pop();
+      widget.onChanged(soundData);
+    }
   }
 }

@@ -1,8 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:storiana_backend/_constants.dart';
 import 'package:storiana_backend/_enums.dart';
-
-import 'tables.dart';
+import 'package:storiana_backend/src/database/tables.dart';
 
 part 'database.g.dart';
 

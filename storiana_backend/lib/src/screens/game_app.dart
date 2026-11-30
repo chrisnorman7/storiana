@@ -61,7 +61,7 @@ class GameAppState extends ConsumerState<GameApp> {
               }
             },
             autofocus: true,
-            child: Text('Start Game'),
+            child: const Text('Start Game'),
           ),
         ),
       );

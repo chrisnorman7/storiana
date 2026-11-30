@@ -250,7 +250,8 @@ final playerOptionsProvider = FutureProvider<PlayerOptions>((ref) async {
   final preferences = SharedPreferencesAsync();
   final maybe = await preferences.getString(playerOptionsPreferencesKey);
   if (maybe == null) {
-    return const PlayerOptions(players: {});
+    // ignore: prefer_const_constructors
+    return PlayerOptions(players: {});
   }
   try {
     final json = jsonDecode(maybe);

@@ -11,6 +11,15 @@ import 'package:storiana_backend/storiana_backend.dart';
 
 final _random = Random();
 
+/// The types of sound which can play.
+enum SoundType {
+  /// The room description.
+  description,
+
+  /// The zone music.
+  music,
+}
+
 /// The main playing screen.
 class PlayGame extends ConsumerStatefulWidget {
   /// Create an instance.
@@ -45,11 +54,8 @@ class PlayGameState extends ConsumerState<PlayGame> {
   /// The location of the player.
   late PlayerLocation _location;
 
-  /// The currently-playing music.
-  PlayingSoundReference? _music;
-
-  /// The playing room description.
-  PlayingSoundReference? _roomDescription;
+  /// The currently playing sounds.
+  late Map<SoundType, PlayingSoundReference?> _playingSounds;
 
   /// The game configuration to use.
   late GameConfiguration configuration;
@@ -60,13 +66,13 @@ class PlayGameState extends ConsumerState<PlayGame> {
     _acceptInput = true;
     database = widget.database;
     super.initState();
+    _playingSounds = {};
   }
 
   /// Dispose of the widget.
   @override
   void dispose() {
-    _stopMusic();
-    _stopRoomDescription();
+    SoundType.values.forEach(_stopLoopingSound);
     super.dispose();
   }
 
@@ -84,7 +90,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
         configuration = config;
         final player = _player;
         if (player == null) {
-          _playMusic(configuration.musicId);
+          _playLoopingSound(SoundType.music, configuration.musicId);
           final value = ref.watch(startingPointsProvider(database));
           return SimpleScaffold(
             title: 'Select Player',
@@ -146,10 +152,8 @@ class PlayGameState extends ConsumerState<PlayGame> {
                 shortcut: GameShortcutsShortcut.arrowLeft,
               ),
             ];
-        if (zone.musicId != _music?.id) {
-          _playMusic(zone.musicId);
-        }
-        _playRoomDescription(room.descriptionSoundId);
+        _playLoopingSound(SoundType.music, zone.musicId);
+        _playLoopingSound(SoundType.description, room.descriptionSoundId);
         return SimpleScaffold(
           title: configuration.name,
           body: GameShortcuts(
@@ -188,24 +192,26 @@ class PlayGameState extends ConsumerState<PlayGame> {
     }
   }
 
-  /// Stop the music playing.
-  Future<void> _stopMusic() async {
-    final music = _music;
-    _music = null;
-    await music?.handle.stop(fadeOutTime: configuration.fadeOut);
+  /// Stop the looping sound referred to by [soundType].
+  void _stopLoopingSound(SoundType soundType) {
+    final oldHandle = _playingSounds.remove(soundType);
+    oldHandle?.handle?.stop(fadeOutTime: configuration.fadeOut);
   }
 
   /// Start music playing.
-  Future<void> _playMusic(int? soundReferenceId) async {
+  Future<void> _playLoopingSound(
+    SoundType soundType,
+    int? soundReferenceId,
+  ) async {
     if (soundReferenceId == null) {
-      await _stopMusic();
+      _stopLoopingSound(soundType);
       return;
     }
     final reference = await ref.read(
       soundReferenceProvider((database: database, id: soundReferenceId)).future,
     );
     if (mounted) {
-      final music = await context.playSound(
+      final handle = await context.playSound(
         SoundFromDatabase(
           database: database,
           id: reference.soundData.id,
@@ -214,49 +220,15 @@ class PlayGameState extends ConsumerState<PlayGame> {
           volume: 0.0,
         ),
       );
-      music.volume.fade(reference.reference.volume, configuration.fadeIn);
-      await _stopMusic();
+      handle.volume.fade(reference.reference.volume, configuration.fadeIn);
+      _stopLoopingSound(soundType);
       if (mounted) {
-        _music = PlayingSoundReference(id: soundReferenceId, handle: music);
-      } else {
-        await music.stop();
-      }
-    }
-  }
-
-  /// Stop the room description playing.
-  Future<void> _stopRoomDescription() async {
-    final description = _roomDescription;
-    _roomDescription = null;
-    await description?.handle.stop();
-  }
-
-  /// Start the room description playing.
-  Future<void> _playRoomDescription(int? soundReferenceId) async {
-    if (soundReferenceId == null) {
-      await _stopRoomDescription();
-      return;
-    }
-    final reference = await ref.read(
-      soundReferenceProvider((database: database, id: soundReferenceId)).future,
-    );
-    if (mounted) {
-      final description = await context.playSound(
-        SoundFromDatabase(
-          database: database,
-          id: reference.soundData.id,
-          destroy: false,
-          volume: reference.reference.volume,
-        ),
-      );
-      await _stopRoomDescription();
-      if (mounted) {
-        _roomDescription = PlayingSoundReference(
+        _playingSounds[soundType] = PlayingSoundReference(
           id: soundReferenceId,
-          handle: description,
+          handle: handle,
         );
       } else {
-        await description.stop();
+        await handle.stop();
       }
     }
   }

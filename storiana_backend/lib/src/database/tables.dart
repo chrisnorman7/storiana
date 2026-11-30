@@ -100,7 +100,14 @@ class Rooms extends Table with IdMixin, NameMixin {
   IntColumn get zoneId =>
       integer().references(Zones, #id, onDelete: KeyAction.cascade)();
 
-  /// The ID of the sound data to use for the room description.
+  /// The ID of the sound reference to use for the room ambiance.
+  @ReferenceName('ambiances')
+  IntColumn get ambianceSoundId => integer()
+      .references(SoundReferences, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+
+  /// The ID of the sound reference to use for the room description.
+  @ReferenceName('descriptions')
   IntColumn get descriptionSoundId => integer()
       .references(SoundReferences, #id, onDelete: KeyAction.setNull)
       .nullable()();

@@ -1450,6 +1450,20 @@ class $RoomsTable extends Rooms with TableInfo<$RoomsTable, Room> {
       'REFERENCES zones (id) ON DELETE CASCADE',
     ),
   );
+  static const VerificationMeta _ambianceSoundIdMeta = const VerificationMeta(
+    'ambianceSoundId',
+  );
+  @override
+  late final GeneratedColumn<int> ambianceSoundId = GeneratedColumn<int>(
+    'ambiance_sound_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sound_references (id) ON DELETE SET NULL',
+    ),
+  );
   static const VerificationMeta _descriptionSoundIdMeta =
       const VerificationMeta('descriptionSoundId');
   @override
@@ -1464,7 +1478,13 @@ class $RoomsTable extends Rooms with TableInfo<$RoomsTable, Room> {
     ),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, zoneId, descriptionSoundId];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    zoneId,
+    ambianceSoundId,
+    descriptionSoundId,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1496,6 +1516,15 @@ class $RoomsTable extends Rooms with TableInfo<$RoomsTable, Room> {
     } else if (isInserting) {
       context.missing(_zoneIdMeta);
     }
+    if (data.containsKey('ambiance_sound_id')) {
+      context.handle(
+        _ambianceSoundIdMeta,
+        ambianceSoundId.isAcceptableOrUnknown(
+          data['ambiance_sound_id']!,
+          _ambianceSoundIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('description_sound_id')) {
       context.handle(
         _descriptionSoundIdMeta,
@@ -1526,6 +1555,10 @@ class $RoomsTable extends Rooms with TableInfo<$RoomsTable, Room> {
         DriftSqlType.int,
         data['${effectivePrefix}zone_id'],
       )!,
+      ambianceSoundId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ambiance_sound_id'],
+      ),
       descriptionSoundId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}description_sound_id'],
@@ -1549,12 +1582,16 @@ class Room extends DataClass implements Insertable<Room> {
   /// The ID of the zone this room belongs to.
   final int zoneId;
 
-  /// The ID of the sound data to use for the room description.
+  /// The ID of the sound reference to use for the room ambiance.
+  final int? ambianceSoundId;
+
+  /// The ID of the sound reference to use for the room description.
   final int? descriptionSoundId;
   const Room({
     required this.id,
     required this.name,
     required this.zoneId,
+    this.ambianceSoundId,
     this.descriptionSoundId,
   });
   @override
@@ -1563,6 +1600,9 @@ class Room extends DataClass implements Insertable<Room> {
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
     map['zone_id'] = Variable<int>(zoneId);
+    if (!nullToAbsent || ambianceSoundId != null) {
+      map['ambiance_sound_id'] = Variable<int>(ambianceSoundId);
+    }
     if (!nullToAbsent || descriptionSoundId != null) {
       map['description_sound_id'] = Variable<int>(descriptionSoundId);
     }
@@ -1574,6 +1614,9 @@ class Room extends DataClass implements Insertable<Room> {
       id: Value(id),
       name: Value(name),
       zoneId: Value(zoneId),
+      ambianceSoundId: ambianceSoundId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ambianceSoundId),
       descriptionSoundId: descriptionSoundId == null && nullToAbsent
           ? const Value.absent()
           : Value(descriptionSoundId),
@@ -1589,6 +1632,7 @@ class Room extends DataClass implements Insertable<Room> {
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       zoneId: serializer.fromJson<int>(json['zoneId']),
+      ambianceSoundId: serializer.fromJson<int?>(json['ambianceSoundId']),
       descriptionSoundId: serializer.fromJson<int?>(json['descriptionSoundId']),
     );
   }
@@ -1599,6 +1643,7 @@ class Room extends DataClass implements Insertable<Room> {
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'zoneId': serializer.toJson<int>(zoneId),
+      'ambianceSoundId': serializer.toJson<int?>(ambianceSoundId),
       'descriptionSoundId': serializer.toJson<int?>(descriptionSoundId),
     };
   }
@@ -1607,11 +1652,15 @@ class Room extends DataClass implements Insertable<Room> {
     int? id,
     String? name,
     int? zoneId,
+    Value<int?> ambianceSoundId = const Value.absent(),
     Value<int?> descriptionSoundId = const Value.absent(),
   }) => Room(
     id: id ?? this.id,
     name: name ?? this.name,
     zoneId: zoneId ?? this.zoneId,
+    ambianceSoundId: ambianceSoundId.present
+        ? ambianceSoundId.value
+        : this.ambianceSoundId,
     descriptionSoundId: descriptionSoundId.present
         ? descriptionSoundId.value
         : this.descriptionSoundId,
@@ -1621,6 +1670,9 @@ class Room extends DataClass implements Insertable<Room> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       zoneId: data.zoneId.present ? data.zoneId.value : this.zoneId,
+      ambianceSoundId: data.ambianceSoundId.present
+          ? data.ambianceSoundId.value
+          : this.ambianceSoundId,
       descriptionSoundId: data.descriptionSoundId.present
           ? data.descriptionSoundId.value
           : this.descriptionSoundId,
@@ -1633,13 +1685,15 @@ class Room extends DataClass implements Insertable<Room> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('zoneId: $zoneId, ')
+          ..write('ambianceSoundId: $ambianceSoundId, ')
           ..write('descriptionSoundId: $descriptionSoundId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, zoneId, descriptionSoundId);
+  int get hashCode =>
+      Object.hash(id, name, zoneId, ambianceSoundId, descriptionSoundId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1647,6 +1701,7 @@ class Room extends DataClass implements Insertable<Room> {
           other.id == this.id &&
           other.name == this.name &&
           other.zoneId == this.zoneId &&
+          other.ambianceSoundId == this.ambianceSoundId &&
           other.descriptionSoundId == this.descriptionSoundId);
 }
 
@@ -1654,17 +1709,20 @@ class RoomsCompanion extends UpdateCompanion<Room> {
   final Value<int> id;
   final Value<String> name;
   final Value<int> zoneId;
+  final Value<int?> ambianceSoundId;
   final Value<int?> descriptionSoundId;
   const RoomsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.zoneId = const Value.absent(),
+    this.ambianceSoundId = const Value.absent(),
     this.descriptionSoundId = const Value.absent(),
   });
   RoomsCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     required int zoneId,
+    this.ambianceSoundId = const Value.absent(),
     this.descriptionSoundId = const Value.absent(),
   }) : name = Value(name),
        zoneId = Value(zoneId);
@@ -1672,12 +1730,14 @@ class RoomsCompanion extends UpdateCompanion<Room> {
     Expression<int>? id,
     Expression<String>? name,
     Expression<int>? zoneId,
+    Expression<int>? ambianceSoundId,
     Expression<int>? descriptionSoundId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (zoneId != null) 'zone_id': zoneId,
+      if (ambianceSoundId != null) 'ambiance_sound_id': ambianceSoundId,
       if (descriptionSoundId != null)
         'description_sound_id': descriptionSoundId,
     });
@@ -1687,12 +1747,14 @@ class RoomsCompanion extends UpdateCompanion<Room> {
     Value<int>? id,
     Value<String>? name,
     Value<int>? zoneId,
+    Value<int?>? ambianceSoundId,
     Value<int?>? descriptionSoundId,
   }) {
     return RoomsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       zoneId: zoneId ?? this.zoneId,
+      ambianceSoundId: ambianceSoundId ?? this.ambianceSoundId,
       descriptionSoundId: descriptionSoundId ?? this.descriptionSoundId,
     );
   }
@@ -1709,6 +1771,9 @@ class RoomsCompanion extends UpdateCompanion<Room> {
     if (zoneId.present) {
       map['zone_id'] = Variable<int>(zoneId.value);
     }
+    if (ambianceSoundId.present) {
+      map['ambiance_sound_id'] = Variable<int>(ambianceSoundId.value);
+    }
     if (descriptionSoundId.present) {
       map['description_sound_id'] = Variable<int>(descriptionSoundId.value);
     }
@@ -1721,6 +1786,7 @@ class RoomsCompanion extends UpdateCompanion<Room> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('zoneId: $zoneId, ')
+          ..write('ambianceSoundId: $ambianceSoundId, ')
           ..write('descriptionSoundId: $descriptionSoundId')
           ..write(')'))
         .toString();
@@ -4196,6 +4262,13 @@ abstract class _$GameDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'sound_references',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('rooms', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'rooms',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -4928,19 +5001,38 @@ final class $$SoundReferencesTableReferences
     );
   }
 
-  static MultiTypedResultKey<$RoomsTable, List<Room>> _roomsRefsTable(
+  static MultiTypedResultKey<$RoomsTable, List<Room>> _ambiancesTable(
+    _$GameDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.rooms,
+    aliasName: 'sound_references__id__rooms__ambiance_sound_id',
+  );
+
+  $$RoomsTableProcessedTableManager get ambiances {
+    final manager = $$RoomsTableTableManager(
+      $_db,
+      $_db.rooms,
+    ).filter((f) => f.ambianceSoundId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ambiancesTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RoomsTable, List<Room>> _descriptionsTable(
     _$GameDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.rooms,
     aliasName: 'sound_references__id__rooms__description_sound_id',
   );
 
-  $$RoomsTableProcessedTableManager get roomsRefs {
+  $$RoomsTableProcessedTableManager get descriptions {
     final manager = $$RoomsTableTableManager($_db, $_db.rooms).filter(
       (f) => f.descriptionSoundId.id.sqlEquals($_itemColumn<int>('id')!),
     );
 
-    final cache = $_typedResult.readTableOrNull(_roomsRefsTable($_db));
+    final cache = $_typedResult.readTableOrNull(_descriptionsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5071,7 +5163,32 @@ class $$SoundReferencesTableFilterComposer
     return f(composer);
   }
 
-  Expression<bool> roomsRefs(
+  Expression<bool> ambiances(
+    Expression<bool> Function($$RoomsTableFilterComposer f) f,
+  ) {
+    final $$RoomsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rooms,
+      getReferencedColumn: (t) => t.ambianceSoundId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoomsTableFilterComposer(
+            $db: $db,
+            $table: $db.rooms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> descriptions(
     Expression<bool> Function($$RoomsTableFilterComposer f) f,
   ) {
     final $$RoomsTableFilterComposer composer = $composerBuilder(
@@ -5278,7 +5395,32 @@ class $$SoundReferencesTableAnnotationComposer
     return f(composer);
   }
 
-  Expression<T> roomsRefs<T extends Object>(
+  Expression<T> ambiances<T extends Object>(
+    Expression<T> Function($$RoomsTableAnnotationComposer a) f,
+  ) {
+    final $$RoomsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rooms,
+      getReferencedColumn: (t) => t.ambianceSoundId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoomsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rooms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> descriptions<T extends Object>(
     Expression<T> Function($$RoomsTableAnnotationComposer a) f,
   ) {
     final $$RoomsTableAnnotationComposer composer = $composerBuilder(
@@ -5396,7 +5538,8 @@ class $$SoundReferencesTableTableManager
           PrefetchHooks Function({
             bool soundDataId,
             bool zonesRefs,
-            bool roomsRefs,
+            bool ambiances,
+            bool descriptions,
             bool roomActionsRefs,
             bool startingPointsRefs,
             bool gameConfigurationsRefs,
@@ -5447,7 +5590,8 @@ class $$SoundReferencesTableTableManager
               ({
                 soundDataId = false,
                 zonesRefs = false,
-                roomsRefs = false,
+                ambiances = false,
+                descriptions = false,
                 roomActionsRefs = false,
                 startingPointsRefs = false,
                 gameConfigurationsRefs = false,
@@ -5456,7 +5600,8 @@ class $$SoundReferencesTableTableManager
                   db: db,
                   explicitlyWatchedTables: [
                     if (zonesRefs) db.zones,
-                    if (roomsRefs) db.rooms,
+                    if (ambiances) db.rooms,
+                    if (descriptions) db.rooms,
                     if (roomActionsRefs) db.roomActions,
                     if (startingPointsRefs) db.startingPoints,
                     if (gameConfigurationsRefs) db.gameConfigurations,
@@ -5513,7 +5658,7 @@ class $$SoundReferencesTableTableManager
                           referencedColumn: 'music_id',
                           typedResults: items,
                         ),
-                      if (roomsRefs)
+                      if (ambiances)
                         await $_getPrefetchedDataByColumns<
                           SoundReference,
                           $SoundReferencesTable,
@@ -5522,13 +5667,33 @@ class $$SoundReferencesTableTableManager
                         >(
                           currentTable: table,
                           referencedTable: $$SoundReferencesTableReferences
-                              ._roomsRefsTable(db),
+                              ._ambiancesTable(db),
                           managerFromTypedResult: (p0) =>
                               $$SoundReferencesTableReferences(
                                 db,
                                 table,
                                 p0,
-                              ).roomsRefs,
+                              ).ambiances,
+                          currentColumn: 'id',
+                          referencedColumn: 'ambiance_sound_id',
+                          typedResults: items,
+                        ),
+                      if (descriptions)
+                        await $_getPrefetchedDataByColumns<
+                          SoundReference,
+                          $SoundReferencesTable,
+                          Room,
+                          $RoomsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SoundReferencesTableReferences
+                              ._descriptionsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SoundReferencesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).descriptions,
                           currentColumn: 'id',
                           referencedColumn: 'description_sound_id',
                           typedResults: items,
@@ -5616,7 +5781,8 @@ typedef $$SoundReferencesTableProcessedTableManager =
       PrefetchHooks Function({
         bool soundDataId,
         bool zonesRefs,
-        bool roomsRefs,
+        bool ambiances,
+        bool descriptions,
         bool roomActionsRefs,
         bool startingPointsRefs,
         bool gameConfigurationsRefs,
@@ -6697,12 +6863,14 @@ typedef $$RoomsTableCreateCompanionBuilder = RoomsCompanion Function({
   Value<int> id,
   required String name,
   required int zoneId,
+  Value<int?> ambianceSoundId,
   Value<int?> descriptionSoundId,
 });
 typedef $$RoomsTableUpdateCompanionBuilder = RoomsCompanion Function({
   Value<int> id,
   Value<String> name,
   Value<int> zoneId,
+  Value<int?> ambianceSoundId,
   Value<int?> descriptionSoundId,
 });
 
@@ -6721,6 +6889,24 @@ final class $$RoomsTableReferences
       $_db.zones,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_zoneIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SoundReferencesTable _ambianceSoundIdTable(_$GameDatabase db) => db
+      .soundReferences
+      .createAlias('rooms__ambiance_sound_id__sound_references__id');
+
+  $$SoundReferencesTableProcessedTableManager? get ambianceSoundId {
+    final $_column = $_itemColumn<int>('ambiance_sound_id');
+    if ($_column == null) return null;
+    final manager = $$SoundReferencesTableTableManager(
+      $_db,
+      $_db.soundReferences,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ambianceSoundIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -6833,6 +7019,29 @@ class $$RoomsTableFilterComposer extends Composer<_$GameDatabase, $RoomsTable> {
           }) => $$ZonesTableFilterComposer(
             $db: $db,
             $table: $db.zones,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SoundReferencesTableFilterComposer get ambianceSoundId {
+    final $$SoundReferencesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ambianceSoundId,
+      referencedTable: $db.soundReferences,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SoundReferencesTableFilterComposer(
+            $db: $db,
+            $table: $db.soundReferences,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6983,6 +7192,29 @@ class $$RoomsTableOrderingComposer
     return composer;
   }
 
+  $$SoundReferencesTableOrderingComposer get ambianceSoundId {
+    final $$SoundReferencesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ambianceSoundId,
+      referencedTable: $db.soundReferences,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SoundReferencesTableOrderingComposer(
+            $db: $db,
+            $table: $db.soundReferences,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   $$SoundReferencesTableOrderingComposer get descriptionSoundId {
     final $$SoundReferencesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7036,6 +7268,29 @@ class $$RoomsTableAnnotationComposer
           }) => $$ZonesTableAnnotationComposer(
             $db: $db,
             $table: $db.zones,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SoundReferencesTableAnnotationComposer get ambianceSoundId {
+    final $$SoundReferencesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ambianceSoundId,
+      referencedTable: $db.soundReferences,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SoundReferencesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.soundReferences,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7159,6 +7414,7 @@ class $$RoomsTableTableManager
           Room,
           PrefetchHooks Function({
             bool zoneId,
+            bool ambianceSoundId,
             bool descriptionSoundId,
             bool actions,
             bool entranceActions,
@@ -7181,11 +7437,13 @@ class $$RoomsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> zoneId = const Value.absent(),
+                Value<int?> ambianceSoundId = const Value.absent(),
                 Value<int?> descriptionSoundId = const Value.absent(),
               }) => RoomsCompanion(
                 id: id,
                 name: name,
                 zoneId: zoneId,
+                ambianceSoundId: ambianceSoundId,
                 descriptionSoundId: descriptionSoundId,
               ),
           createCompanionCallback:
@@ -7193,11 +7451,13 @@ class $$RoomsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String name,
                 required int zoneId,
+                Value<int?> ambianceSoundId = const Value.absent(),
                 Value<int?> descriptionSoundId = const Value.absent(),
               }) => RoomsCompanion.insert(
                 id: id,
                 name: name,
                 zoneId: zoneId,
+                ambianceSoundId: ambianceSoundId,
                 descriptionSoundId: descriptionSoundId,
               ),
           withReferenceMapper: (p0) => p0
@@ -7211,6 +7471,7 @@ class $$RoomsTableTableManager
           prefetchHooksCallback:
               ({
                 zoneId = false,
+                ambianceSoundId = false,
                 descriptionSoundId = false,
                 actions = false,
                 entranceActions = false,
@@ -7247,6 +7508,17 @@ class $$RoomsTableTableManager
                                 ._zoneIdTable(db),
                             referencedColumn: $$RoomsTableReferences
                                 ._zoneIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (ambianceSoundId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.ambianceSoundId,
+                            referencedTable: $$RoomsTableReferences
+                                ._ambianceSoundIdTable(db),
+                            referencedColumn: $$RoomsTableReferences
+                                ._ambianceSoundIdTable(db)
                                 .id,
                           ) as T;
                         }
@@ -7345,6 +7617,7 @@ typedef $$RoomsTableProcessedTableManager =
       Room,
       PrefetchHooks Function({
         bool zoneId,
+        bool ambianceSoundId,
         bool descriptionSoundId,
         bool actions,
         bool entranceActions,

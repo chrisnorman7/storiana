@@ -119,13 +119,20 @@ class EditSounds extends ConsumerWidget {
                           if (references.configuration != null) {
                             error =
                                 'This sound is the main theme for the game.';
-                          } else if (references.rooms.isNotEmpty) {
-                            final roomNames = references.rooms
+                          } else if (references.roomAmbiances.isNotEmpty) {
+                            final roomNames = references.roomAmbiances
                                 .map((room) => room.name)
                                 .join(', ');
                             error =
                                 // ignore: lines_longer_than_80_chars
-                                'This sound is used by the following rooms: $roomNames.';
+                                'This sound is the ambiance of the following rooms: $roomNames.';
+                          } else if (references.roomDescriptions.isNotEmpty) {
+                            final roomNames = references.roomDescriptions
+                                .map((room) => room.name)
+                                .join(', ');
+                            error =
+                                // ignore: lines_longer_than_80_chars
+                                'This sound is the the description for the following rooms: $roomNames.';
                           } else if (references.zones.isNotEmpty) {
                             final zoneNames = references.zones
                                 .map((zone) => zone.name)

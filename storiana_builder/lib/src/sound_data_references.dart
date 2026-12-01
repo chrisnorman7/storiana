@@ -7,7 +7,8 @@ class SoundDataReferences {
     required this.configuration,
     required this.startingPoints,
     required this.zones,
-    required this.rooms,
+    required this.roomAmbiances,
+    required this.roomDescriptions,
     required this.actions,
   });
 
@@ -29,7 +30,10 @@ class SoundDataReferences {
       zones: await database.managers.zones
           .filter((f) => f.musicId.id.equals(id))
           .get(),
-      rooms: await database.managers.rooms
+      roomAmbiances: await database.managers.rooms
+          .filter((f) => f.ambianceSoundId.id.equals(id))
+          .get(),
+      roomDescriptions: await database.managers.rooms
           .filter((f) => f.descriptionSoundId.id.equals(id))
           .get(),
       actions: await database.managers.roomActions
@@ -47,8 +51,11 @@ class SoundDataReferences {
   /// The list of zones who use the [SoundData] as music.
   final List<Zone> zones;
 
-  /// The rooms who use the [SoundData] as their descriptions.
-  final List<Room> rooms;
+  /// The rooms who use the [SoundData] as their ambiance.
+  final List<Room> roomAmbiances;
+
+  /// The rooms who use the [SoundData] as their description.
+  final List<Room> roomDescriptions;
 
   /// The list of actions which use the [SoundData] as their sound.
   final List<RoomAction> actions;
@@ -58,6 +65,7 @@ class SoundDataReferences {
       configuration != null ||
       startingPoints.isNotEmpty ||
       zones.isNotEmpty ||
-      rooms.isNotEmpty ||
+      roomAmbiances.isNotEmpty ||
+      roomDescriptions.isNotEmpty ||
       actions.isNotEmpty;
 }

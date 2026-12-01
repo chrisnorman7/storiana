@@ -29,6 +29,7 @@ class PlayGame extends ConsumerStatefulWidget {
   const PlayGame({
     required this.database,
     required this.playerOptions,
+    this.gamePlayer,
     super.key,
   });
 
@@ -37,6 +38,15 @@ class PlayGame extends ConsumerStatefulWidget {
 
   /// The player options to use.
   final PlayerOptions playerOptions;
+
+  /// The game player to use.
+  ///
+  /// If [gamePlayer] is `null`, then the game player will be chosen by the user
+  /// and saved when they move.
+  ///
+  /// If [gamePlayer] is `null`, then the game will start with [gamePlayer], and
+  /// [playerOptions] will not be saved.
+  final GamePlayer? gamePlayer;
 
   /// Create state for this widget.
   @override
@@ -69,6 +79,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
     _acceptInput = true;
     database = widget.database;
     super.initState();
+    _player = widget.gamePlayer;
     _playingSounds = {};
   }
 
@@ -256,8 +267,8 @@ class PlayGameState extends ConsumerState<PlayGame> {
         );
       }
     }
-    final player = _player!..roomId = _location.room.id;
-    await widget.playerOptions.savePlayer(database, player);
+    _player!.roomId = _location.room.id;
+    await _savePlayer();
   }
 
   /// Returns the boolean state of [condition] in the context of [playerFlags].
@@ -363,5 +374,14 @@ class PlayGameState extends ConsumerState<PlayGame> {
     } else {
       await _maybeMovePlayer(action.destinationId);
     }
+  }
+
+  /// Save the current player.
+  Future<void> _savePlayer() async {
+    if (widget.gamePlayer != null) {
+      return;
+    }
+    final player = _player!;
+    await widget.playerOptions.savePlayer(database, player);
   }
 }

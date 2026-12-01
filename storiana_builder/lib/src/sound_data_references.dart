@@ -22,22 +22,22 @@ class SoundDataReferences {
     final id = soundData.id;
     return SoundDataReferences._(
       configuration: await database.managers.gameConfigurations
-          .filter((f) => f.musicId.id.equals(id))
+          .filter((f) => f.musicId.soundDataId.id.equals(id))
           .getSingleOrNull(),
       startingPoints: await database.managers.startingPoints
-          .filter((f) => f.earconId.id.equals(id))
+          .filter((f) => f.earconId.soundDataId.id.equals(id))
           .get(),
       zones: await database.managers.zones
-          .filter((f) => f.musicId.id.equals(id))
+          .filter((f) => f.musicId.soundDataId.id.equals(id))
           .get(),
       roomAmbiances: await database.managers.rooms
-          .filter((f) => f.ambianceSoundId.id.equals(id))
+          .filter((f) => f.ambianceSoundId.soundDataId.id.equals(id))
           .get(),
       roomDescriptions: await database.managers.rooms
-          .filter((f) => f.descriptionSoundId.id.equals(id))
+          .filter((f) => f.descriptionSoundId.soundDataId.id.equals(id))
           .get(),
       actions: await database.managers.roomActions
-          .filter((f) => f.soundId.id.equals(id))
+          .filter((f) => f.soundId.soundDataId.id.equals(id))
           .get(),
     );
   }

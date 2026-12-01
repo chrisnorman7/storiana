@@ -125,7 +125,7 @@ class EditSounds extends ConsumerWidget {
                                 .join(', ');
                             error =
                                 // ignore: lines_longer_than_80_chars
-                                'This sound is the ambiance of the following rooms: $roomNames.';
+                                'This sound is the ambiance for the following rooms: $roomNames.';
                           } else if (references.roomDescriptions.isNotEmpty) {
                             final roomNames = references.roomDescriptions
                                 .map((room) => room.name)

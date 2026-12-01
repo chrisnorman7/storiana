@@ -15,7 +15,7 @@ class SoundReferenceActions {
     required this.database,
     required this.soundReference,
     required this.onChanged,
-    this.volumeAdjust = 0.1,
+    this.volumeAdjust = 0.05,
   });
 
   /// The widget ref to use.

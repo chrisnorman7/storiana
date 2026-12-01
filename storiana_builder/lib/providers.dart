@@ -14,9 +14,7 @@ final inputDevicesProvider =
 /// Provide the app directory.
 final appDirectoryProvider = FutureProvider<Directory>((ref) async {
   final documentsDirectory = await getApplicationDocumentsDirectory();
-  final directory = Directory(
-    path.join(documentsDirectory.path, 'interactive_fiction_builder'),
-  );
+  final directory = Directory(path.join(documentsDirectory.path, 'storiana'));
   if (!directory.existsSync()) {
     directory.createSync(recursive: true);
   }

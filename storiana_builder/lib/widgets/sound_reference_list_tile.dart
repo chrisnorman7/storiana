@@ -1,6 +1,7 @@
 import 'package:backstreets_widgets/extensions.dart';
 import 'package:backstreets_widgets/widgets.dart';
 import 'package:drift/drift.dart';
+import 'package:flutter_audio_games/flutter_audio_games.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:storiana_backend/storiana_backend.dart';
@@ -79,30 +80,43 @@ class SoundReferenceListTile extends ConsumerWidget {
           error: ErrorListTile.withPositional,
           looping: looping,
           soundId: id,
-          child: PerformableActionsListTile(
-            actions: SoundReferenceActions(
-              ref: ref,
-              database: database,
-              soundReference: data.reference,
-              onChanged: onChanged,
-            ).actions,
-            autofocus: autofocus,
-            title: Text(title),
-            subtitle: SoundReferenceText(database: database, id: id),
-            onTap: () => context.pushWidgetBuilder(
-              (_) => SelectSoundData(
-                database: database,
-                onChanged: (value) async {
-                  await query.update((o) => o(soundDataId: Value(value.id)));
-                  final replacement = await query.getSingle();
-                  onChanged(replacement);
-                  ref.invalidate(provider);
-                },
-                newRecordingName: newRecordingName,
-                looping: looping,
-                soundDataId: data.soundData.id,
-              ),
-            ),
+          child: Builder(
+            builder: (playSoundSemanticsContext) {
+              final state = playSoundSemanticsContext
+                  .findAncestorStateOfType<PlaySoundSemanticsState>();
+              return PerformableActionsListTile(
+                actions: SoundReferenceActions(
+                  ref: ref,
+                  database: database,
+                  soundReference: data.reference,
+                  onChanged: (value) {
+                    if (value != null) {
+                      state?.handle?.volume.value = value.volume;
+                    }
+                    onChanged(value);
+                  },
+                ).actions,
+                autofocus: autofocus,
+                title: Text(title),
+                subtitle: SoundReferenceText(database: database, id: id),
+                onTap: () => context.pushWidgetBuilder(
+                  (_) => SelectSoundData(
+                    database: database,
+                    onChanged: (value) async {
+                      await query.update(
+                        (o) => o(soundDataId: Value(value.id)),
+                      );
+                      final replacement = await query.getSingle();
+                      onChanged(replacement);
+                      ref.invalidate(provider);
+                    },
+                    newRecordingName: newRecordingName,
+                    looping: looping,
+                    soundDataId: data.soundData.id,
+                  ),
+                ),
+              );
+            },
           ),
         );
       },

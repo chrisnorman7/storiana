@@ -38,6 +38,7 @@ class StartingPointListTile extends ConsumerWidget {
       value: value,
       builder: (options) => PlaySoundReferenceSemantics(
         database: database,
+        soundId: startingPoint.earconId,
         child: ListTile(
           autofocus: autofocus,
           title: Text(startingPoint.name),

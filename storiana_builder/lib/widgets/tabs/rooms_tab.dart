@@ -149,6 +149,46 @@ class RoomsTab extends ConsumerWidget {
               ),
             ),
             TableBuilderColumn(
+              header: 'Test',
+              cellBuilder: (rowIndex, focusNode) {
+                final room = rooms[rowIndex];
+                return TableCell(
+                  child: CallbackShortcuts(
+                    bindings: actions[rowIndex].bindings,
+                    child: TextButton(
+                      onPressed: () async {
+                        final player = GamePlayer(
+                          id: newId(),
+                          startingPointId: -1,
+                          roomId: room.id,
+                          worldFlagValues: {},
+                        );
+                        final config = await ref.read(
+                          gameConfigurationProvider(database).future,
+                        );
+                        if (context.mounted) {
+                          await context.pushWidgetBuilder(
+                            (_) => Cancel(
+                              child: PlayGame(
+                                database: database,
+                                playerOptions: PlayerOptions(
+                                  players: {
+                                    config.uuid: [player],
+                                  },
+                                ),
+                                gamePlayer: player,
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      child: Text('Test ${room.name}'),
+                    ),
+                  ),
+                );
+              },
+            ),
+            TableBuilderColumn(
               header: 'More Actions',
               cellBuilder: (rowIndex, focusNode) => TableCell(
                 child: PerformableActionsButton(

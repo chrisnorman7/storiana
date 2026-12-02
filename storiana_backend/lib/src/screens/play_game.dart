@@ -14,13 +14,19 @@ final _random = Random();
 /// The types of sound which can play.
 enum LoopingSoundType {
   /// The room ambiance.
-  ambiance,
+  ambiance(true),
 
   /// The room description.
-  description,
+  description(false),
 
   /// The zone music.
-  music,
+  music(true);
+
+  /// Create an instance.
+  const LoopingSoundType(this.looping);
+
+  /// Whether to loop the sounds for this type.
+  final bool looping;
 }
 
 /// The main playing screen.
@@ -76,10 +82,20 @@ class PlayGameState extends ConsumerState<PlayGame> {
   /// Initialise state.
   @override
   void initState() {
-    _acceptInput = true;
     database = widget.database;
     super.initState();
-    _player = widget.gamePlayer;
+    final player = widget.gamePlayer;
+    if (player != null) {
+      _acceptInput = false;
+      _player = player;
+      _location = const PlayerLocation(
+        zone: Zone(id: -1, name: 'Temporary Zone'),
+        room: Room(id: -1, name: 'Temporary Room', zoneId: -1),
+      );
+      _maybeMovePlayer(player.roomId);
+    } else {
+      _acceptInput = true;
+    }
     _playingSounds = {};
   }
 
@@ -234,7 +250,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
           database: database,
           id: reference.soundData.id,
           destroy: false,
-          looping: true,
+          looping: soundType.looping,
           volume: 0.0,
         ),
       );

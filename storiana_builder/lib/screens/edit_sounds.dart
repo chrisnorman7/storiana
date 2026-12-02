@@ -74,9 +74,9 @@ class EditSounds extends ConsumerWidget {
                   (f) => f.id.equals(sound.id),
                 );
                 return PlaySoundSemantics(
-                  sound: SoundFromDatabase(
+                  sound: SoundFromDatabase.fromSoundData(
                     database: database,
-                    id: sound.id,
+                    soundData: sound,
                     destroy: false,
                     volume: defaultSoundVolume,
                   ),
@@ -270,7 +270,11 @@ class EditSounds extends ConsumerWidget {
   ) async {
     final context = ref.context;
     await context.sourceLoader.disposeSound(
-      SoundFromDatabase(database: database, id: soundData.id, destroy: true),
+      SoundFromDatabase.fromSoundData(
+        database: database,
+        soundData: soundData,
+        destroy: true,
+      ),
     );
     if (context.mounted) {
       await context.pushWidgetBuilder(

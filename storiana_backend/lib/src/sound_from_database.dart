@@ -5,9 +5,9 @@ import 'package:storiana_backend/_database.dart';
 /// A sound to play from [database].
 class SoundFromDatabase extends LoadableSound {
   /// Create an instance.
-  const SoundFromDatabase({
+  const SoundFromDatabase._({
     required this.database,
-    required this.id,
+    required this.soundDataId,
     required super.destroy,
     super.loadMode = LoadMode.memory,
     super.looping = false,
@@ -18,11 +18,40 @@ class SoundFromDatabase extends LoadableSound {
     super.volume = 0.7,
   });
 
+  /// Create an instance from [soundData].
+  SoundFromDatabase.fromSoundData({
+    required this.database,
+    required SoundData soundData,
+    required super.destroy,
+    super.loadMode = LoadMode.memory,
+    super.looping = false,
+    super.loopingStart = Duration.zero,
+    super.paused = false,
+    super.position = unpanned,
+    super.relativePlaySpeed = 1.0,
+    super.volume = 0.7,
+  }) : soundDataId = soundData.id;
+
+  /// Create an instance from a [soundReference].
+  SoundFromDatabase.fromSoundReference({
+    required this.database,
+    required SoundReference soundReference,
+    required super.destroy,
+    super.loadMode = LoadMode.memory,
+    super.looping = false,
+    super.loopingStart = Duration.zero,
+    super.paused = false,
+    super.position = unpanned,
+    super.relativePlaySpeed = 1.0,
+    double? volume,
+  }) : soundDataId = soundReference.soundDataId,
+       super(volume: volume ?? soundReference.volume);
+
   /// The database to use.
   final GameDatabase database;
 
-  /// The ID of the sound to play.
-  final int id;
+  /// The ID of the [SoundData] to play.
+  final int soundDataId;
 
   /// Return a copy this sound.
   @override
@@ -35,9 +64,9 @@ class SoundFromDatabase extends LoadableSound {
     SoundPosition? position,
     bool? paused,
     double? relativePlaySpeed,
-  }) => SoundFromDatabase(
+  }) => SoundFromDatabase._(
     database: database,
-    id: id,
+    soundDataId: soundDataId,
     destroy: destroy ?? this.destroy,
     loadMode: loadMode ?? this.loadMode,
     looping: looping ?? this.looping,
@@ -50,16 +79,16 @@ class SoundFromDatabase extends LoadableSound {
 
   /// Get a URI for this sound.
   @override
-  String get internalUri => '${database.hashCode}:#$id';
+  String get internalUri => '${database.hashCode}:#$soundDataId';
 
   /// Load the sound.
   @override
   Future<AudioSource> load() async {
     final data = await database.managers.soundDatas
-        .filter((f) => f.id.equals(id))
+        .filter((f) => f.id.equals(soundDataId))
         .getSingle();
     return SoLoud.instance.loadMem(
-      '#$id',
+      '#$soundDataId',
       data.data,
       autoDispose: destroy,
       mode: loadMode,

@@ -130,9 +130,9 @@ class SelectSoundDataState extends ConsumerState<SelectSoundData> {
               itemBuilder: (context, index) {
                 final sound = sounds[index];
                 return PlaySoundSemantics(
-                  sound: SoundFromDatabase(
+                  sound: SoundFromDatabase.fromSoundData(
                     database: widget.database,
-                    id: sound.id,
+                    soundData: sound,
                     destroy: false,
                     looping: widget.looping,
                     volume: defaultSoundVolume,

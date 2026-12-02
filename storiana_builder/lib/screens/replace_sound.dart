@@ -69,9 +69,9 @@ class ReplaceSoundState extends ConsumerState<ReplaceSound> {
     final bytes = await widget.file.readAsBytes();
     if (mounted) {
       await context.sourceLoader.disposeSound(
-        SoundFromDatabase(
+        SoundFromDatabase.fromSoundData(
           database: widget.database,
-          id: widget.soundData.id,
+          soundData: widget.soundData,
           destroy: true,
         ),
       );

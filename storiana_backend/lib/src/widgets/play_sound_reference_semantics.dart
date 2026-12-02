@@ -48,14 +48,12 @@ class PlaySoundReferenceSemantics extends ConsumerWidget {
       value: value,
       builder: (data) {
         final soundReference = data.reference;
-        final soundData = data.soundData;
         return PlaySoundSemantics(
           key: ValueKey(database),
-          sound: SoundFromDatabase(
+          sound: SoundFromDatabase.fromSoundReference(
             database: database,
-            id: soundData.id,
+            soundReference: soundReference,
             destroy: false,
-            volume: soundReference.volume,
             looping: looping,
           ),
           child: child,

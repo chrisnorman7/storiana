@@ -241,24 +241,24 @@ class PlayGameState extends ConsumerState<PlayGame> {
       _stopLoopingSound(soundType);
       return;
     }
-    final reference = await ref.read(
-      soundReferenceProvider((database: database, id: soundReferenceId)).future,
-    );
+    final reference = await database.managers.soundReferences
+        .filter((f) => f.id.equals(soundReferenceId))
+        .getSingle();
     if (mounted) {
       final current = _playingSounds[soundType];
       if (current != null && current.id == soundReferenceId) {
-        current.handle.volume.value = reference.reference.volume;
+        current.handle.volume.value = reference.volume;
       } else {
         final handle = await context.playSound(
-          SoundFromDatabase(
+          SoundFromDatabase.fromSoundReference(
             database: database,
-            id: reference.soundData.id,
+            soundReference: reference,
             destroy: false,
             looping: soundType.looping,
             volume: 0.0,
           ),
         );
-        handle.volume.fade(reference.reference.volume, configuration.fadeIn);
+        handle.volume.fade(reference.volume, configuration.fadeIn);
         _stopLoopingSound(soundType);
         if (mounted) {
           _playingSounds[soundType] = PlayingSoundReference(
@@ -376,16 +376,15 @@ class PlayGameState extends ConsumerState<PlayGame> {
     }
     if (soundId != null) {
       _acceptInput = false;
-      final reference = await ref.read(
-        soundReferenceProvider((database: database, id: soundId)).future,
-      );
+      final reference = await database.managers.soundReferences
+          .filter((f) => f.id.equals(soundId))
+          .getSingle();
       if (mounted) {
         final result = await context.loadAndPlaySound(
-          SoundFromDatabase(
+          SoundFromDatabase.fromSoundReference(
             database: database,
-            id: reference.soundData.id,
+            soundReference: reference,
             destroy: true,
-            volume: reference.reference.volume,
           ),
         );
         Timer(result.source.length, () async {

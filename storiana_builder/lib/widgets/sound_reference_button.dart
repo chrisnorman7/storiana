@@ -73,12 +73,11 @@ class SoundReferenceButton extends ConsumerWidget {
     return AsyncValueBuilder(
       value: value,
       builder: (data) => PlaySoundSemantics(
-        sound: SoundFromDatabase(
+        sound: SoundFromDatabase.fromSoundReference(
           database: database,
-          id: data.soundData.id,
+          soundReference: data.reference,
           destroy: false,
           looping: looping,
-          volume: data.reference.volume,
         ),
         child: Builder(
           builder: (playSoundSemanticsContext) {

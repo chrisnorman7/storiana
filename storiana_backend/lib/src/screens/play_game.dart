@@ -245,24 +245,29 @@ class PlayGameState extends ConsumerState<PlayGame> {
       soundReferenceProvider((database: database, id: soundReferenceId)).future,
     );
     if (mounted) {
-      final handle = await context.playSound(
-        SoundFromDatabase(
-          database: database,
-          id: reference.soundData.id,
-          destroy: false,
-          looping: soundType.looping,
-          volume: 0.0,
-        ),
-      );
-      handle.volume.fade(reference.reference.volume, configuration.fadeIn);
-      _stopLoopingSound(soundType);
-      if (mounted) {
-        _playingSounds[soundType] = PlayingSoundReference(
-          id: soundReferenceId,
-          handle: handle,
-        );
+      final current = _playingSounds[soundType];
+      if (current != null && current.id == soundReferenceId) {
+        current.handle.volume.value = reference.reference.volume;
       } else {
-        await handle.stop();
+        final handle = await context.playSound(
+          SoundFromDatabase(
+            database: database,
+            id: reference.soundData.id,
+            destroy: false,
+            looping: soundType.looping,
+            volume: 0.0,
+          ),
+        );
+        handle.volume.fade(reference.reference.volume, configuration.fadeIn);
+        _stopLoopingSound(soundType);
+        if (mounted) {
+          _playingSounds[soundType] = PlayingSoundReference(
+            id: soundReferenceId,
+            handle: handle,
+          );
+        } else {
+          await handle.stop();
+        }
       }
     }
   }

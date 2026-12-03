@@ -62,6 +62,7 @@ class SoundReferenceListTile extends ConsumerWidget {
               onChanged(reference);
             },
             newRecordingName: newRecordingName,
+            soundDataId: null,
             looping: looping,
           ),
         ),

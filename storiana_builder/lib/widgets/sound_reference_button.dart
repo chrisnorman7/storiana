@@ -60,6 +60,7 @@ class SoundReferenceButton extends ConsumerWidget {
               onChanged(soundReference);
             },
             newRecordingName: newRecordingName,
+            soundDataId: null,
           ),
         ),
         child: Text(newSoundTitle),

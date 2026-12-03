@@ -23,7 +23,7 @@ class SelectSoundData extends ConsumerStatefulWidget {
     required this.database,
     required this.onChanged,
     required this.newRecordingName,
-    this.soundDataId,
+    required this.soundDataId,
     this.looping = false,
     this.selectSoundCollectionTitle = 'Select Collection',
     this.selectSoundTitle = 'Select Sound',
@@ -63,6 +63,21 @@ class SelectSoundDataState extends ConsumerState<SelectSoundData> {
   /// Build a widget.
   @override
   Widget build(BuildContext context) {
+    final id = widget.soundDataId;
+    if (id == null) {
+      return _getWidget(null);
+    }
+    final value = ref.watch(soundProvider((database: widget.database, id: id)));
+    return AsyncValueBuilder(
+      value: value,
+      builder: _getWidget,
+      error: ErrorScreen.withPositional,
+      loading: () => _getWidget(null),
+    );
+  }
+
+  /// Get the widget.
+  Widget _getWidget(SoundData? soundData) {
     final collection = _collection;
     if (collection == null) {
       final value = ref.watch(soundCollectionsProvider(widget.database));
@@ -82,6 +97,7 @@ class SelectSoundDataState extends ConsumerState<SelectSoundData> {
                   final collection = collections[index];
                   return ListTile(
                     autofocus: index == 0,
+                    selected: collection.id == soundData?.collectionId,
                     title: Text(collection.name),
                     onTap: () => setState(() => _collection = collection),
                   );
@@ -139,6 +155,7 @@ class SelectSoundDataState extends ConsumerState<SelectSoundData> {
                   ),
                   child: ListTile(
                     autofocus: index == 0,
+                    selected: sound.id == soundData?.id,
                     title: Text(sound.name),
                     subtitle: Text(filesize(sound.data.length)),
                     onTap: () {

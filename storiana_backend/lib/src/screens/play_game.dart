@@ -12,7 +12,7 @@ import 'package:storiana_backend/storiana_backend.dart';
 final _random = Random();
 
 /// The types of sound which can play.
-enum LoopingSoundType {
+enum PlayingSoundType {
   /// The room ambiance.
   ambiance(true),
 
@@ -23,7 +23,7 @@ enum LoopingSoundType {
   music(true);
 
   /// Create an instance.
-  const LoopingSoundType(this.looping);
+  const PlayingSoundType(this.looping);
 
   /// Whether to loop the sounds for this type.
   final bool looping;
@@ -74,7 +74,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
   late PlayerLocation _location;
 
   /// The currently playing sounds.
-  late Map<LoopingSoundType, PlayingSoundReference?> _playingSounds;
+  late Map<PlayingSoundType, PlayingSoundReference?> _playingSounds;
 
   /// The game configuration to use.
   late GameConfiguration configuration;
@@ -102,7 +102,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
   /// Dispose of the widget.
   @override
   void dispose() {
-    LoopingSoundType.values.forEach(_stopLoopingSound);
+    PlayingSoundType.values.forEach(_stopSound);
     super.dispose();
   }
 
@@ -120,7 +120,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
         configuration = config;
         final player = _player;
         if (player == null) {
-          _playSound(LoopingSoundType.music, configuration.musicId);
+          _playSound(PlayingSoundType.music, configuration.musicId);
           final value = ref.watch(startingPointsProvider(database));
           return SimpleScaffold(
             title: 'Select Player',
@@ -182,9 +182,9 @@ class PlayGameState extends ConsumerState<PlayGame> {
                 shortcut: GameShortcutsShortcut.arrowLeft,
               ),
             ];
-        _playSound(LoopingSoundType.music, zone.musicId);
-        _playSound(LoopingSoundType.ambiance, room.ambianceSoundId);
-        _playSound(LoopingSoundType.description, room.descriptionSoundId);
+        _playSound(PlayingSoundType.music, zone.musicId);
+        _playSound(PlayingSoundType.ambiance, room.ambianceSoundId);
+        _playSound(PlayingSoundType.description, room.descriptionSoundId);
         return SimpleScaffold(
           title: configuration.name,
           body: GameShortcuts(
@@ -195,6 +195,17 @@ class PlayGameState extends ConsumerState<PlayGame> {
                   shortcut: shortcut,
                   onStart: (innerContext) => _pressButton(button),
                 ),
+              GameShortcut(
+                title: 'Replay room description',
+                shortcut: GameShortcutsShortcut.keyR,
+                onStart: (innerContext) {
+                  _stopSound(PlayingSoundType.description);
+                  _playSound(
+                    PlayingSoundType.description,
+                    room.descriptionSoundId,
+                  );
+                },
+              ),
             ],
             child: Text('${zone.name} : ${room.name}'),
           ),
@@ -224,18 +235,18 @@ class PlayGameState extends ConsumerState<PlayGame> {
   }
 
   /// Stop the looping sound referred to by [soundType].
-  void _stopLoopingSound(LoopingSoundType soundType) {
+  void _stopSound(PlayingSoundType soundType) {
     final oldHandle = _playingSounds.remove(soundType);
     oldHandle?.handle?.stop(fadeOutTime: configuration.fadeOut);
   }
 
   /// Start music playing.
   Future<void> _playSound(
-    LoopingSoundType soundType,
+    PlayingSoundType soundType,
     int? soundReferenceId,
   ) async {
     if (soundReferenceId == null) {
-      _stopLoopingSound(soundType);
+      _stopSound(soundType);
       return;
     }
     final reference = await database.managers.soundReferences
@@ -256,7 +267,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
           ),
         );
         handle.volume.fade(reference.volume, configuration.fadeIn);
-        _stopLoopingSound(soundType);
+        _stopSound(soundType);
         if (mounted) {
           _playingSounds[soundType] = PlayingSoundReference(
             id: soundReferenceId,
@@ -280,7 +291,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
           _acceptInput = true;
         });
         await _playSound(
-          LoopingSoundType.ambiance,
+          PlayingSoundType.ambiance,
           _location.room.ambianceSoundId,
         );
       }

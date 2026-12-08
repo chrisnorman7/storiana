@@ -2,7 +2,7 @@ name: storiana_builder
 description: "The Storiana builder."
 publish_to: "none"
 
-version: 1.0.0+1
+version: 0.0.0+1
 
 environment:
   sdk: ^3.14.0
@@ -32,6 +32,38 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  package_rename: ^1.10.1
 
 flutter:
   uses-material-design: true
+package_rename_config:
+  android:
+    app_name: "Storiana Builder" # Display name
+    package_name: "site.backstreets.storiana_builder" # Package name
+    lang: "kotlin" # Optional: "kotlin" (default) or "java"
+
+  ios:
+    app_name: "Storiana Builder" # Display name
+    bundle_name: "Storiana Builder" # Bundle name
+    package_name: "site.backstreets.storiana_builder" # Product Bundle Identifier
+
+  linux:
+    app_name: "Storiana Builder" # Window title
+    package_name: "site.backstreets.storiana_builder" # Application ID
+    exe_name: "storiana_builder" # Executable name (binary)
+
+  macos:
+    app_name: "Storiana Builder" # Product name
+    package_name: "site.backstreets.storiana_builder" # Product Bundle Identifier
+    copyright_notice: "Copyright © 2026 Unlicense" # Copyright notice
+
+  web:
+    app_name: "Storiana Builder" # App title & PWA name
+    short_app_name: "Builder" # PWA short name (defaults to app_name)
+    description: "Build audio interactive fiction." # Web app description
+
+  windows:
+    app_name: "Storiana Builder" # Window title & Software name
+    organization: "backstreets.site" # Organization/Company name
+    copyright_notice: "Copyright © 2026 Unlicense" # Legal copyright
+    exe_name: "storiana_builder" # Executable name (binary)

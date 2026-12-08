@@ -1,11 +1,11 @@
 {
-    "name": "storiana_builder",
-    "short_name": "storiana_builder",
+    "name": "Storiana Builder",
+    "short_name": "Builder",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "The Storiana builder.",
+    "description": "Build audio interactive fiction.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

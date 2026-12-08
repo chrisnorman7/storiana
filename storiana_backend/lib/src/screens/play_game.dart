@@ -120,7 +120,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
         configuration = config;
         final player = _player;
         if (player == null) {
-          _playLoopingSound(LoopingSoundType.music, configuration.musicId);
+          _playSound(LoopingSoundType.music, configuration.musicId);
           final value = ref.watch(startingPointsProvider(database));
           return SimpleScaffold(
             title: 'Select Player',
@@ -182,12 +182,9 @@ class PlayGameState extends ConsumerState<PlayGame> {
                 shortcut: GameShortcutsShortcut.arrowLeft,
               ),
             ];
-        _playLoopingSound(LoopingSoundType.music, zone.musicId);
-        _playLoopingSound(LoopingSoundType.ambiance, room.ambianceSoundId);
-        _playLoopingSound(
-          LoopingSoundType.description,
-          room.descriptionSoundId,
-        );
+        _playSound(LoopingSoundType.music, zone.musicId);
+        _playSound(LoopingSoundType.ambiance, room.ambianceSoundId);
+        _playSound(LoopingSoundType.description, room.descriptionSoundId);
         return SimpleScaffold(
           title: configuration.name,
           body: GameShortcuts(
@@ -233,7 +230,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
   }
 
   /// Start music playing.
-  Future<void> _playLoopingSound(
+  Future<void> _playSound(
     LoopingSoundType soundType,
     int? soundReferenceId,
   ) async {
@@ -282,7 +279,7 @@ class PlayGameState extends ConsumerState<PlayGame> {
         setState(() {
           _acceptInput = true;
         });
-        await _playLoopingSound(
+        await _playSound(
           LoopingSoundType.ambiance,
           _location.room.ambianceSoundId,
         );

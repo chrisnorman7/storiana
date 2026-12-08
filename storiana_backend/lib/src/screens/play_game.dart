@@ -185,28 +185,36 @@ class PlayGameState extends ConsumerState<PlayGame> {
         _playSound(PlayingSoundType.music, zone.musicId);
         _playSound(PlayingSoundType.ambiance, room.ambianceSoundId);
         _playSound(PlayingSoundType.description, room.descriptionSoundId);
+        final shortcuts = [
+          for (final (:button, :shortcut) in buttons)
+            GameShortcut(
+              title: 'Press button ${button.name}',
+              shortcut: shortcut,
+              onStart: (innerContext) => _pressButton(button),
+            ),
+          GameShortcut(
+            title: 'Replay room description',
+            shortcut: GameShortcutsShortcut.keyR,
+            onStart: (innerContext) {
+              _stopSound(PlayingSoundType.description);
+              _playSound(PlayingSoundType.description, room.descriptionSoundId);
+            },
+          ),
+        ];
+        shortcuts.add(
+          GameShortcut(
+            title: 'Keyboard help',
+            shortcut: GameShortcutsShortcut.slash,
+            shiftKey: true,
+            onStart: (innerContext) => innerContext.fadeMusicAndPushWidget(
+              (_) => GameShortcutsHelpScreen(shortcuts: shortcuts),
+            ),
+          ),
+        );
         return SimpleScaffold(
           title: configuration.name,
           body: GameShortcuts(
-            shortcuts: [
-              for (final (:button, :shortcut) in buttons)
-                GameShortcut(
-                  title: 'Press button ${button.name}',
-                  shortcut: shortcut,
-                  onStart: (innerContext) => _pressButton(button),
-                ),
-              GameShortcut(
-                title: 'Replay room description',
-                shortcut: GameShortcutsShortcut.keyR,
-                onStart: (innerContext) {
-                  _stopSound(PlayingSoundType.description);
-                  _playSound(
-                    PlayingSoundType.description,
-                    room.descriptionSoundId,
-                  );
-                },
-              ),
-            ],
+            shortcuts: shortcuts,
             child: Text('${zone.name} : ${room.name}'),
           ),
         );

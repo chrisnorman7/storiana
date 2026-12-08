@@ -56,11 +56,26 @@ class EditGameState extends ConsumerState<EditGame> {
   @override
   Widget build(BuildContext context) {
     final provider = gameConfigurationProvider(db);
+    final actions = <Widget>[
+      IconButton(
+        onPressed: () async {
+          final playerOptions = await ref.read(playerOptionsProvider.future);
+          if (context.mounted) {
+            await context.pushWidgetBuilder(
+              (_) => PlayGame(database: db, playerOptions: playerOptions),
+            );
+          }
+        },
+        icon: const Icon(Icons.play_arrow),
+        tooltip: 'Play game',
+      ),
+    ];
     final value = ref.watch(provider);
     return Cancel(
       child: TabbedScaffold(
         tabs: [
           TabbedScaffoldTab(
+            actions: actions,
             title: 'Zones',
             icon: const Text('The zones in the game'),
             child: CommonShortcuts(
@@ -73,6 +88,7 @@ class EditGameState extends ConsumerState<EditGame> {
             ),
           ),
           TabbedScaffoldTab(
+            actions: actions,
             title: 'Sounds',
             icon: const Text('The sounds in the game'),
             child: CommonShortcuts(
@@ -85,6 +101,7 @@ class EditGameState extends ConsumerState<EditGame> {
             ),
           ),
           TabbedScaffoldTab(
+            actions: actions,
             title: 'Starting Points',
             icon: const Text('Where players can start the game'),
             child: CommonShortcuts(
@@ -97,6 +114,7 @@ class EditGameState extends ConsumerState<EditGame> {
             ),
           ),
           TabbedScaffoldTab(
+            actions: actions,
             title: 'World Flags',
             icon: const Text('The flags which can be used by room actions'),
             child: CommonShortcuts(
@@ -109,6 +127,7 @@ class EditGameState extends ConsumerState<EditGame> {
             ),
           ),
           TabbedScaffoldTab(
+            actions: actions,
             title: 'Configuration',
             icon: const Text('Global settings for the game'),
             child: AsyncValueBuilder(

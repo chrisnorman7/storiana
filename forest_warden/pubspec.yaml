@@ -1,0 +1,24 @@
+name: forest_warden
+description: "Fix the forest problems in this magical audio fiction, suitable for all ages."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  cupertino_icons: ^1.0.8
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  storiana_backend:
+    path: ../storiana_backend
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
